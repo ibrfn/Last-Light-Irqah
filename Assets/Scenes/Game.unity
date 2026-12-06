@@ -172,7 +172,7 @@ GameObject:
   - component: {fileID: 19784539}
   - component: {fileID: 19784538}
   m_Layer: 0
-  m_Name: DoorWithLock
+  m_Name: FinalExit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12638,12 +12638,12 @@ GameObject:
   - component: {fileID: 4448381190525954197}
   - component: {fileID: 4448381190525954196}
   m_Layer: 0
-  m_Name: Monster
+  m_Name: Monster_Disabled
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &2822724771427458957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15616,7 +15616,7 @@ GameObject:
   - component: {fileID: 6730361484870625068}
   - component: {fileID: 111375689411592882}
   m_Layer: 0
-  m_Name: Key
+  m_Name: AccessCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
