@@ -29,6 +29,7 @@ public static class LastLightHospitalBuilder
         propMat = MakeMaterial("Hospital Props", new Color(0.32f, 0.35f, 0.37f));
         accentMat = MakeMaterial("Hospital Accent", new Color(0.08f, 0.32f, 0.38f));
 
+        BuildSafetyFoundation(root.transform);
         BuildReception(root.transform);
         BuildMainCorridor(root.transform);
         BuildPatientRooms(root.transform);
@@ -115,6 +116,21 @@ public static class LastLightHospitalBuilder
             renderer.material = material;
 
         return obj;
+    }
+
+    private static void BuildSafetyFoundation(Transform root)
+    {
+        Transform area = new GameObject("00_SafetyFoundation").transform;
+        area.SetParent(root);
+
+        // Continuous floor under the entire playable map so the player cannot fall
+        // through small gaps between corridor and room sections.
+        Cube("Hospital Foundation", new Vector3(0f, -0.18f, -24f),
+            new Vector3(22f, 0.25f, 70f), floorMat, area);
+
+        // Outer boundary walls keep the player inside the prototype.
+        Wall("Outer Boundary Left", -10.8f, -24f, 0.35f, 70f, area);
+        Wall("Outer Boundary Right", 10.8f, -24f, 0.35f, 70f, area);
     }
 
     private static void BuildReception(Transform root)
@@ -219,6 +235,12 @@ public static class LastLightHospitalBuilder
 
         Cube("Exit Sign", new Vector3(0f, 2.85f, -56.75f), new Vector3(2.4f, 0.35f, 0.12f), accentMat, area);
         AddBench(new Vector3(-5.5f, 0.45f, -50f), area);
+
+        // Safe landing after the final door so winning does not drop the player into the void.
+        Cube("Exit Landing", new Vector3(0f, -0.05f, -61f), new Vector3(8f, 0.1f, 8f), floorMat, area);
+        Wall("Exit Landing Left", -4f, -61f, 0.3f, 8f, area);
+        Wall("Exit Landing Right", 4f, -61f, 0.3f, 8f, area);
+        Cube("Exit Landing End", new Vector3(0f, 1.75f, -65f), new Vector3(8f, 3.5f, 0.3f), wallMat, area);
     }
 
     private static void BuildSideRoom(string name, float centerX, float centerZ, bool leftSide, Transform parent)
