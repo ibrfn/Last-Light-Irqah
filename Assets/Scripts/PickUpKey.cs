@@ -12,9 +12,9 @@ public class PickUpKey : MonoBehaviour
 
     private static readonly Vector3[] CardPositions =
     {
-        new Vector3(0f, 1.2f, -14f),
-        new Vector3(0f, 1.2f, -26f),
-        new Vector3(0f, 1.2f, -38f)
+        new Vector3(-1.65f, 1.05f, -14f),
+        new Vector3(1.65f, 1.05f, -26f),
+        new Vector3(-1.65f, 1.05f, -38f)
     };
 
     private static bool extraCardsSpawned;
@@ -71,7 +71,7 @@ public class PickUpKey : MonoBehaviour
         visual.name = "CardVisual";
         visual.transform.SetParent(transform, false);
         visual.transform.localPosition = Vector3.zero;
-        visual.transform.localScale = new Vector3(0.75f, 0.08f, 0.48f);
+        visual.transform.localScale = new Vector3(0.38f, 0.045f, 0.24f);
         cardVisual = visual.transform;
 
         Collider visualCollider = visual.GetComponent<Collider>();
@@ -95,7 +95,7 @@ public class PickUpKey : MonoBehaviour
         beacon.name = "Beacon";
         beacon.transform.SetParent(transform, false);
         beacon.transform.localPosition = new Vector3(0f, -0.75f, 0f);
-        beacon.transform.localScale = new Vector3(0.08f, 0.75f, 0.08f);
+        beacon.transform.localScale = new Vector3(0.035f, 0.55f, 0.035f);
 
         Collider beaconCollider = beacon.GetComponent<Collider>();
         if (beaconCollider != null)
@@ -111,8 +111,8 @@ public class PickUpKey : MonoBehaviour
 
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Point;
-        light.range = 5f;
-        light.intensity = 2.5f;
+        light.range = 3.2f;
+        light.intensity = 1.6f;
         light.color = new Color(0.05f, 0.65f, 1f);
     }
 
