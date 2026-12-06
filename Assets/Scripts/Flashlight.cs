@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Flashlight : MonoBehaviour
@@ -16,118 +17,88 @@ public class Flashlight : MonoBehaviour
     [SerializeField] private float maxBattery = 100f;
     [SerializeField] private float drainRate = 1f;
     [SerializeField] private float lowBatteryThreshold = 20f;
-    private float currentBattery;
-
-    [Header("Sanity System")]
-    [SerializeField] private float maxSanity = 100f;
-    [SerializeField] private float sanityDrainRate = 5f; // Drains when flashlight is OFF
-    [SerializeField] private float sanityRegenRate = 10f; // Regenerates when flashlight is ON
-    [SerializeField] private float lowSanityThreshold = 20f;
-    private float currentSanity;
 
     [Header("Sound FX")]
     [SerializeField] private AudioClip turnOnSound;
     [SerializeField] private AudioClip turnOffSound;
     [SerializeField] private AudioClip lowBatterySound;
-    [SerializeField] private AudioClip lowSanitySound;
 
     [Header("Pickup System")]
-    [SerializeField] private bool hasFlashlight = false; // Player starts WITHOUT flashlight
-    [SerializeField] private GameObject flashlightUIIndicator; // Optional: UI icon showing player has flashlight
+    [SerializeField] private bool hasFlashlight = true;
+    [SerializeField] private GameObject flashlightUIIndicator;
 
-    private bool isFlashlightOn = false;
-    private bool isLowBatteryWarningPlayed = false;
-    private bool isLowSanityWarningPlayed = false;
+    private float currentBattery;
+    private bool isFlashlightOn;
+    private bool isLowBatteryWarningPlayed;
+    private bool restarting;
 
     private void Start()
     {
-        
         currentBattery = maxBattery;
-        currentSanity = maxSanity;
+        hasFlashlight = true;
+
+        if (sanityImage != null)
+            sanityImage.gameObject.SetActive(false);
+
+        if (sanitySlider != null)
+            sanitySlider.gameObject.SetActive(false);
+
+        SetFlashlightState(false);
         UpdateBatteryUI();
-        UpdateSanityUI();
-
-        // Start without flashlight
-        isFlashlightOn = false;
-        if (flashlightObject != null) flashlightObject.SetActive(false);
-        if (flashlightLight != null) flashlightLight.enabled = false;
-        if (flashlightRenderer != null) flashlightRenderer.enabled = false;
-
-        // Update UI to show player doesn't have flashlight
         UpdateFlashlightUI();
     }
 
     private void Update()
     {
-        // Only allow flashlight toggle if player has picked it up
-        if (Input.GetButtonDown("F"))
-        {
-            if (hasFlashlight)
-            {
-                ToggleFlashlight();
-            }
-            else
-            {
-                Debug.Log("You don't have a flashlight!");
-                // Optional: Play a "can't do that" sound or show UI message
-            }
-        }
+        if (Input.GetButtonDown("F") && hasFlashlight && !restarting)
+            ToggleFlashlight();
 
-        // Handle flashlight and sanity logic
-        if (hasFlashlight && isFlashlightOn)
-        {
+        if (hasFlashlight && isFlashlightOn && !restarting)
             DrainBattery();
-            RegenerateSanity();
-        }
-        else
-        {
-            DrainSanity(); // Always drain sanity when flashlight is off or not owned
-        }
-
-        // Check for low sanity warning
-        if (currentSanity <= lowSanityThreshold && !isLowSanityWarningPlayed && lowSanitySound != null)
-        {
-            SoundFXManager.Instance?.PlaySoundFXClip(lowSanitySound, transform, 0.3f);
-            isLowSanityWarningPlayed = true;
-        }
-
-        if (currentSanity > lowSanityThreshold)
-        {
-            isLowSanityWarningPlayed = false;
-        }
     }
 
     private void ToggleFlashlight()
     {
-        // Can't turn on if battery is dead
-        if (!isFlashlightOn && currentBattery <= 0)
-        {
+        if (!isFlashlightOn && currentBattery <= 0f)
             return;
-        }
 
-        isFlashlightOn = !isFlashlightOn;
-
-        if (flashlightObject != null) flashlightObject.SetActive(isFlashlightOn);
-        if (flashlightLight != null) flashlightLight.enabled = isFlashlightOn;
-        if (flashlightRenderer != null) flashlightRenderer.enabled = isFlashlightOn;
+        SetFlashlightState(!isFlashlightOn);
 
         SoundFXManager.Instance?.PlaySoundFXClip(
-            isFlashlightOn ? turnOnSound : turnOffSound, transform, 0.5f);
+            isFlashlightOn ? turnOnSound : turnOffSound,
+            transform,
+            0.5f);
+    }
+
+    private void SetFlashlightState(bool state)
+    {
+        isFlashlightOn = state;
+
+        if (flashlightObject != null)
+            flashlightObject.SetActive(state);
+
+        if (flashlightLight != null)
+            flashlightLight.enabled = state;
+
+        if (flashlightRenderer != null)
+            flashlightRenderer.enabled = state;
     }
 
     private void DrainBattery()
     {
         currentBattery -= drainRate * Time.deltaTime;
 
-        if (currentBattery <= 0)
+        if (currentBattery <= 0f)
         {
-            currentBattery = 0;
-            TurnOffFlashlight();
+            currentBattery = 0f;
+            UpdateBatteryUI();
+            SetFlashlightState(false);
+            RestartFromBeginning();
+            return;
         }
 
         UpdateBatteryUI();
 
-        // Low battery warning
         if (currentBattery <= lowBatteryThreshold && !isLowBatteryWarningPlayed)
         {
             SoundFXManager.Instance?.PlaySoundFXClip(lowBatterySound, transform, 0.2f);
@@ -135,64 +106,28 @@ public class Flashlight : MonoBehaviour
         }
 
         if (currentBattery > lowBatteryThreshold)
-        {
             isLowBatteryWarningPlayed = false;
-        }
     }
 
-    private void TurnOffFlashlight()
+    private void RestartFromBeginning()
     {
-        if (!isFlashlightOn) return;
+        if (restarting)
+            return;
 
-        isFlashlightOn = false;
-
-        if (flashlightObject != null) flashlightObject.SetActive(false);
-        if (flashlightLight != null) flashlightLight.enabled = false;
-        if (flashlightRenderer != null) flashlightRenderer.enabled = false;
-
-        SoundFXManager.Instance?.PlaySoundFXClip(turnOffSound, transform, 0.5f);
+        restarting = true;
+        Debug.Log("Flashlight battery is empty. Restarting from the beginning.");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    private void DrainSanity()
-    {
-        currentSanity -= sanityDrainRate * Time.deltaTime;
-
-        if (currentSanity < 0)
-        {
-            currentSanity = 0;
-        }
-
-        UpdateSanityUI();
-    }
-
-    private void RegenerateSanity()
-    {
-        currentSanity += sanityRegenRate * Time.deltaTime;
-
-        if (currentSanity > maxSanity)
-        {
-            currentSanity = maxSanity;
-        }
-
-        UpdateSanityUI();
-    }
-
-    // Called by FlashlightPickup when player collects the flashlight
     public void GiveFlashlight()
     {
         hasFlashlight = true;
-        Debug.Log("Flashlight acquired!");
         UpdateFlashlightUI();
     }
 
     public void RechargeBattery(float amount)
     {
-        currentBattery += amount;
-        if (currentBattery > maxBattery)
-        {
-            currentBattery = maxBattery;
-        }
-
+        currentBattery = Mathf.Min(currentBattery + amount, maxBattery);
         UpdateBatteryUI();
     }
 
@@ -201,62 +136,25 @@ public class Flashlight : MonoBehaviour
         return hasFlashlight;
     }
 
-    public float GetSanity()
-    {
-        return currentSanity;
-    }
-
-    public float GetSanityPercentage()
-    {
-        return currentSanity / maxSanity;
-    }
-
     private void UpdateBatteryUI()
     {
         if (batterySlider != null)
-        {
             batterySlider.value = currentBattery / maxBattery;
-        }
-        UpdateBatteryColor();
-    }
 
-    private void UpdateBatteryColor()
-    {
         if (batteryImage != null)
         {
-            if (currentBattery > 50)
+            if (currentBattery > 50f)
                 batteryImage.color = Color.green;
-            else if (currentBattery > 20)
+            else if (currentBattery > 20f)
                 batteryImage.color = Color.yellow;
             else
                 batteryImage.color = Color.red;
         }
     }
 
-    private void UpdateSanityUI()
-    {
-        if (sanitySlider != null)
-        {
-            sanitySlider.value = currentSanity / maxSanity;
-        }
-
-        if (sanityImage != null)
-        {
-            if (currentSanity > 50)
-                sanityImage.color = Color.cyan;
-            else if (currentSanity > 20)
-                sanityImage.color = Color.yellow;
-            else
-                sanityImage.color = Color.red;
-        }
-    }
-
     private void UpdateFlashlightUI()
     {
-        // Optional: Show/hide UI indicator that player has flashlight
         if (flashlightUIIndicator != null)
-        {
             flashlightUIIndicator.SetActive(hasFlashlight);
-        }
     }
 }
