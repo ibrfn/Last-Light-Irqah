@@ -136,6 +136,18 @@ public class Flashlight : MonoBehaviour
         return hasFlashlight;
     }
 
+    // Compatibility methods for the old enemy script.
+    // The enemy is disabled in Last Light: Irqah, so sanity is always treated as full.
+    public float GetSanity()
+    {
+        return 100f;
+    }
+
+    public float GetSanityPercentage()
+    {
+        return 1f;
+    }
+
     private void UpdateBatteryUI()
     {
         if (batterySlider != null)
