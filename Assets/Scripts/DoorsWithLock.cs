@@ -1,5 +1,3 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class DoorsWithLock : MonoBehaviour
@@ -10,9 +8,8 @@ public class DoorsWithLock : MonoBehaviour
     [SerializeField] private AudioSource doorSound;
     [SerializeField] private AudioSource lockedSound;
 
-    private bool inReach = false;
-    private bool isOpen = false;
-    private bool locked = true;
+    private bool inReach;
+    private bool isOpen;
 
     private void Start()
     {
@@ -25,6 +22,7 @@ public class DoorsWithLock : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = true;
+
             if (openText != null)
                 openText.SetActive(true);
         }
@@ -35,6 +33,7 @@ public class DoorsWithLock : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = false;
+
             if (openText != null)
                 openText.SetActive(false);
         }
@@ -42,32 +41,32 @@ public class DoorsWithLock : MonoBehaviour
 
     private void Update()
     {
-        locked = keyINV.activeInHierarchy;
+        if (!inReach || !Input.GetButtonDown("Interact"))
+            return;
 
-        if (inReach && Input.GetButtonDown("Interact"))
+        bool locked = PickUpKey.CardsCollected < PickUpKey.RequiredCards;
+
+        if (locked)
         {
-            if (locked)
-            {
-                if (lockedSound != null)
-                    lockedSound.Play();
-
-                Debug.Log("Door is locked!");
-            }
-            else
-            {
-                ToggleDoor();
-            }
+            lockedSound?.Play();
+            Debug.Log($"Final exit locked. Access Cards: {PickUpKey.CardsCollected}/{PickUpKey.RequiredCards}");
+            return;
         }
+
+        ToggleDoor();
     }
 
     private void ToggleDoor()
     {
         isOpen = !isOpen;
-        doorAnimator.SetBool("isOpen", isOpen);
 
-        if (doorSound != null)
-            doorSound.Play();
+        if (doorAnimator != null)
+            doorAnimator.SetBool("isOpen", isOpen);
 
-        Debug.Log(isOpen ? "Door Opens" : "Door Closes");
+        doorSound?.Play();
+
+        Debug.Log(isOpen
+            ? "Final Exit opened - You Win!"
+            : "Final Exit closed");
     }
 }
