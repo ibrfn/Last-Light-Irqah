@@ -12,9 +12,9 @@ public class PickUpKey : MonoBehaviour
 
     private static readonly Vector3[] CardPositions =
     {
-        new Vector3(-6.5f, 0.7f, -14f),
-        new Vector3(6.5f, 0.7f, -26f),
-        new Vector3(-6.5f, 0.7f, -38f)
+        new Vector3(0f, 1.2f, -14f),
+        new Vector3(0f, 1.2f, -26f),
+        new Vector3(0f, 1.2f, -38f)
     };
 
     private static bool extraCardsSpawned;
@@ -22,6 +22,7 @@ public class PickUpKey : MonoBehaviour
 
     private bool inReach;
     private bool collected;
+    private Transform cardVisual;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void ResetProgress()
@@ -54,18 +55,24 @@ public class PickUpKey : MonoBehaviour
 
     private void CreateCardVisual()
     {
-        if (transform.Find("CardVisual") != null)
-            return;
-
         foreach (Renderer r in GetComponentsInChildren<Renderer>())
             r.enabled = false;
+
+        GameObject existing = transform.Find("CardVisual")?.gameObject;
+        if (existing != null)
+        {
+            cardVisual = existing.transform;
+            foreach (Renderer r in existing.GetComponentsInChildren<Renderer>())
+                r.enabled = true;
+            return;
+        }
 
         GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
         visual.name = "CardVisual";
         visual.transform.SetParent(transform, false);
         visual.transform.localPosition = Vector3.zero;
-        visual.transform.localRotation = Quaternion.Euler(0f, 0f, 8f);
-        visual.transform.localScale = new Vector3(0.45f, 0.04f, 0.28f);
+        visual.transform.localScale = new Vector3(0.75f, 0.08f, 0.48f);
+        cardVisual = visual.transform;
 
         Collider visualCollider = visual.GetComponent<Collider>();
         if (visualCollider != null)
@@ -79,10 +86,34 @@ public class PickUpKey : MonoBehaviour
             if (shader != null)
             {
                 Material mat = new Material(shader);
-                mat.color = new Color(0.08f, 0.45f, 0.8f);
+                mat.color = new Color(0.05f, 0.65f, 1f);
                 renderer.material = mat;
             }
         }
+
+        GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        beacon.name = "Beacon";
+        beacon.transform.SetParent(transform, false);
+        beacon.transform.localPosition = new Vector3(0f, -0.75f, 0f);
+        beacon.transform.localScale = new Vector3(0.08f, 0.75f, 0.08f);
+
+        Collider beaconCollider = beacon.GetComponent<Collider>();
+        if (beaconCollider != null)
+            Object.Destroy(beaconCollider);
+
+        Renderer beaconRenderer = beacon.GetComponent<Renderer>();
+        if (beaconRenderer != null && renderer != null)
+            beaconRenderer.material = renderer.material;
+
+        GameObject lightObject = new GameObject("CardLight");
+        lightObject.transform.SetParent(transform, false);
+        lightObject.transform.localPosition = Vector3.zero;
+
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.range = 5f;
+        light.intensity = 2.5f;
+        light.color = new Color(0.05f, 0.65f, 1f);
     }
 
     private void SpawnExtraCard(Vector3 worldPosition)
@@ -111,6 +142,12 @@ public class PickUpKey : MonoBehaviour
 
     private void Update()
     {
+        if (!collected && cardVisual != null)
+        {
+            cardVisual.Rotate(0f, 70f * Time.deltaTime, 0f, Space.World);
+            cardVisual.localPosition = new Vector3(0f, Mathf.Sin(Time.time * 2f) * 0.12f, 0f);
+        }
+
         if (!collected && inReach && Input.GetButtonDown("Interact"))
             CollectCard();
     }
@@ -127,6 +164,9 @@ public class PickUpKey : MonoBehaviour
 
         foreach (Renderer r in GetComponentsInChildren<Renderer>())
             r.enabled = false;
+
+        foreach (Light l in GetComponentsInChildren<Light>())
+            l.enabled = false;
 
         foreach (Collider c in GetComponentsInChildren<Collider>())
             c.enabled = false;
@@ -146,7 +186,14 @@ public class PickUpKey : MonoBehaviour
         style.fontSize = 22;
         style.normal.textColor = Color.white;
 
-        GUI.Label(new Rect(20, 20, 280, 40),
+        GUI.Label(new Rect(20, 20, 300, 40),
             $"Access Cards: {CardsCollected}/{RequiredCards}", style);
+
+        GUIStyle hint = new GUIStyle(GUI.skin.label);
+        hint.fontSize = 16;
+        hint.normal.textColor = new Color(0.4f, 0.85f, 1f);
+
+        GUI.Label(new Rect(20, 52, 420, 30),
+            "Blue beacons mark the access cards", hint);
     }
 }
