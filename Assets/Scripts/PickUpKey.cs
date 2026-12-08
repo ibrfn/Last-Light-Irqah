@@ -180,6 +180,6 @@ public class PickUpKey : MonoBehaviour
         hint.normal.textColor = new Color(0.4f, 0.85f, 1f);
 
         GUI.Label(new Rect(20, 52, 420, 30),
-            "Blue beacons mark the access cards", hint);
+            "Search the hospital rooms for access cards", hint);
     }
 }
