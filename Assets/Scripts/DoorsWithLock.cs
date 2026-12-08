@@ -11,11 +11,44 @@ public class DoorsWithLock : MonoBehaviour
     private bool inReach;
     private bool isOpen;
     private bool won;
+    private GameObject opaqueDoorVisual;
 
     private void Start()
     {
         if (openText != null)
             openText.SetActive(false);
+
+        CreateOpaqueDoorVisual();
+    }
+
+    private void CreateOpaqueDoorVisual()
+    {
+        // The original door material can appear transparent in the newer Unity version.
+        // Use a simple opaque prototype door in front of it so the exit is always clear.
+        opaqueDoorVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        opaqueDoorVisual.name = "FinalExit_OpaqueVisual";
+        opaqueDoorVisual.transform.position = transform.position + transform.forward * 0.15f;
+        opaqueDoorVisual.transform.rotation = transform.rotation;
+        opaqueDoorVisual.transform.localScale = new Vector3(3.8f, 3.3f, 0.22f);
+
+        Collider visualCollider = opaqueDoorVisual.GetComponent<Collider>();
+        if (visualCollider != null)
+            Destroy(visualCollider);
+
+        Renderer renderer = opaqueDoorVisual.GetComponent<Renderer>();
+        if (renderer != null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+
+            if (shader != null)
+            {
+                Material material = new Material(shader);
+                material.color = new Color(0.10f, 0.20f, 0.24f);
+                renderer.material = material;
+            }
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -59,6 +92,9 @@ public class DoorsWithLock : MonoBehaviour
 
         if (doorAnimator != null)
             doorAnimator.SetBool("isOpen", isOpen);
+
+        if (opaqueDoorVisual != null)
+            opaqueDoorVisual.SetActive(!isOpen);
 
         doorSound?.Play();
 
