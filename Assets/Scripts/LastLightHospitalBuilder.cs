@@ -230,6 +230,11 @@ public static class LastLightHospitalBuilder
         Wall("Final Left Wall", -9f, -52f, 0.3f, 10f, area);
         Wall("Final Right Wall", 9f, -52f, 0.3f, 10f, area);
 
+        // Close the wide gaps where the narrow corridor enters the final area.
+        // Leave only the 6-unit corridor opening in the center.
+        Cube("Final Front Left", new Vector3(-6f, 1.75f, -47f), new Vector3(6f, 3.5f, 0.3f), wallMat, area);
+        Cube("Final Front Right", new Vector3(6f, 1.75f, -47f), new Vector3(6f, 3.5f, 0.3f), wallMat, area);
+
         Cube("Final Back Left", new Vector3(-5.5f, 1.75f, -57f), new Vector3(7f, 3.5f, 0.3f), wallMat, area);
         Cube("Final Back Right", new Vector3(5.5f, 1.75f, -57f), new Vector3(7f, 3.5f, 0.3f), wallMat, area);
 
