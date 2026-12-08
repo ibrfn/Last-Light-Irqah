@@ -101,16 +101,17 @@ public class SubmissionPolish : MonoBehaviour
     {
         PickUpKey[] cards = Object.FindObjectsByType<PickUpKey>(FindObjectsSortMode.None);
 
-        foreach (PickUpKey card in cards)
+        Vector3[] roomPositions =
         {
-            Vector3 p = card.transform.position;
+            new Vector3(-5.2f, 1.0f, -12.4f),
+            new Vector3(5.2f, 1.0f, -23.6f),
+            new Vector3(-5.0f, 1.0f, -36.2f)
+        };
 
-            if (p.z > -20f) p.x = -1.65f;
-            else if (p.z > -32f) p.x = 1.65f;
-            else p.x = -1.65f;
-
-            p.y = 1.05f;
-            card.transform.position = p;
+        for (int i = 0; i < cards.Length && i < roomPositions.Length; i++)
+        {
+            PickUpKey card = cards[i];
+            card.transform.position = roomPositions[i];
 
             Transform visual = card.transform.Find("CardVisual");
             if (visual != null)
@@ -118,13 +119,13 @@ public class SubmissionPolish : MonoBehaviour
 
             Transform beacon = card.transform.Find("Beacon");
             if (beacon != null)
-                beacon.localScale = new Vector3(0.035f, 0.55f, 0.035f);
+                Object.Destroy(beacon.gameObject);
 
             Light light = card.GetComponentInChildren<Light>();
             if (light != null)
             {
-                light.range = 3.2f;
-                light.intensity = 1.6f;
+                light.range = 2.5f;
+                light.intensity = 1.2f;
             }
         }
     }
