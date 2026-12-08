@@ -12,9 +12,9 @@ public class PickUpKey : MonoBehaviour
 
     private static readonly Vector3[] CardPositions =
     {
-        new Vector3(-1.65f, 1.05f, -14f),
-        new Vector3(1.65f, 1.05f, -26f),
-        new Vector3(-1.65f, 1.05f, -38f)
+        new Vector3(-5.2f, 1.0f, -12.4f),
+        new Vector3(5.2f, 1.0f, -23.6f),
+        new Vector3(-5.0f, 1.0f, -36.2f)
     };
 
     private static bool extraCardsSpawned;
@@ -91,28 +91,14 @@ public class PickUpKey : MonoBehaviour
             }
         }
 
-        GameObject beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        beacon.name = "Beacon";
-        beacon.transform.SetParent(transform, false);
-        beacon.transform.localPosition = new Vector3(0f, -0.75f, 0f);
-        beacon.transform.localScale = new Vector3(0.035f, 0.55f, 0.035f);
-
-        Collider beaconCollider = beacon.GetComponent<Collider>();
-        if (beaconCollider != null)
-            Object.Destroy(beaconCollider);
-
-        Renderer beaconRenderer = beacon.GetComponent<Renderer>();
-        if (beaconRenderer != null && renderer != null)
-            beaconRenderer.material = renderer.material;
-
         GameObject lightObject = new GameObject("CardLight");
         lightObject.transform.SetParent(transform, false);
         lightObject.transform.localPosition = Vector3.zero;
 
         Light light = lightObject.AddComponent<Light>();
         light.type = LightType.Point;
-        light.range = 3.2f;
-        light.intensity = 1.6f;
+        light.range = 2.5f;
+        light.intensity = 1.2f;
         light.color = new Color(0.05f, 0.65f, 1f);
     }
 
